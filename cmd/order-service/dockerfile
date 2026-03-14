@@ -1,0 +1,28 @@
+FROM golang:1.24-alpine AS builder
+
+WORKDIR /app
+
+# copy go mod dulu — biar layer cache optimal
+COPY go.mod go.sum ./
+RUN go mod download
+
+# copy semua source code
+COPY . .
+
+# build binary
+RUN CGO_ENABLED=0 GOOS=linux go build -o order-service ./cmd/order-service
+
+# final image — sekecil mungkin
+FROM alpine:3.18
+
+WORKDIR /app
+
+# copy binary dari builder
+COPY --from=builder /app/order-service .
+
+# copy migrations — dibutuhin saat service start
+COPY --from=builder /app/migrations ./migrations
+
+EXPOSE 8080
+
+CMD ["./order-service"]

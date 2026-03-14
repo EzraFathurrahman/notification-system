@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package notification;
+
+option go_package = "github.com/EzraFathurrahman/notification-system/proto/notification";
+
+// request — Order Service kirim user_id
+message GetLastNotificationRequest {
+  string user_id = 1;
+}
+
+// response — Notification Service balik status notifikasi terakhir
+message GetLastNotificationResponse {
+  string notification_id = 1;
+  string order_id        = 2;
+  string channel         = 3;
+  string status          = 4;
+  string created_at      = 5;
+}
+
+service NotificationService {
+  rpc GetLastNotification(GetLastNotificationRequest) returns (GetLastNotificationResponse);
+}
